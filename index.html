@@ -2,95 +2,267 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daily Reward Quiz</title>
+    <!-- Prevents users from zooming in/out, making it feel like a native app -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tbay World Cup Quiz</title>
     <style>
+        :root {
+            --tbay-cyan: #00cccc;
+            --tbay-cyan-dark: #009999;
+            --white: #ffffff;
+            --text-dark: #2c3e50;
+            --text-gray: #666666;
+            --bg-light: #f4f9f9;
+            --error-red: #e74c3c;
+        }
+
+        /* Reset box-sizing to prevent any elements from stretching off-screen */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent; /* Removes blue tap highlight on mobile */
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #f4f4f9;
-            padding: 50px 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start; /* Keeps content visible at top on small screens */
+            padding: 20px 15px;
         }
+
         .container {
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            max-width: 400px;
-            margin: auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 204, 204, 0.15);
+            padding: 35px 20px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            margin-top: 10px;
         }
-        input[type="text"] {
-            width: 80%;
-            padding: 10px;
-            margin: 15px 0;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-size: 16px;
+
+        .header-title {
+            color: var(--tbay-cyan);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 8px;
         }
-        button {
-            background-color: #28a745;
-            color: white;
-            border: none;
-            padding: 10px 20px;
+
+        .main-title {
+            font-size: 26px;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        #questionText {
+            font-size: 18px;
+            line-height: 1.4;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            font-weight: 600;
+            min-height: 50px; /* Prevents jumping when text loads */
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+            display: none; /* Hidden until loaded */
+        }
+
+        .option-btn {
+            background-color: var(--white);
+            color: var(--text-dark);
+            border: 2px solid #e0e0e0;
+            padding: 16px;
             font-size: 16px;
-            border-radius: 5px;
+            border-radius: 12px;
             cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            width: 100%;
+            text-align: left;
+            padding-left: 20px;
         }
-        button:disabled {
-            background-color: #ccc;
+
+        /* Mobile hover/active states */
+        .option-btn:active {
+            transform: scale(0.98);
         }
+
+        .option-btn.selected {
+            background-color: rgba(0, 204, 204, 0.1);
+            border-color: var(--tbay-cyan);
+            color: var(--tbay-cyan-dark);
+        }
+
+        #submitBtn {
+            background-color: var(--tbay-cyan);
+            color: var(--white);
+            border: none;
+            padding: 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.2s;
+            display: none; /* Hidden until loaded */
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(0, 204, 204, 0.3);
+        }
+
+        #submitBtn:active {
+            transform: scale(0.98);
+        }
+
+        #submitBtn:disabled {
+            background-color: #cccccc;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
         #message {
             margin-top: 20px;
-            font-weight: bold;
-            color: #333;
+            font-weight: 700;
+            font-size: 16px;
+            min-height: 24px;
         }
+
         .coupon-box {
             margin-top: 15px;
-            padding: 10px;
-            background-color: #e9ecef;
-            border: 2px dashed #28a745;
+            padding: 20px;
+            background-color: rgba(0, 204, 204, 0.05);
+            border: 2px dashed var(--tbay-cyan);
+            border-radius: 12px;
             display: none;
-            font-size: 18px;
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--tbay-cyan-dark);
             letter-spacing: 2px;
+            word-break: break-all; /* Ensures long codes don't break the mobile view */
         }
+        
+        /* Clean loading spinner matching Tbay cyan */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--tbay-cyan);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+        
+        @keyframes spin { 
+            0% { transform: rotate(0deg); } 
+            100% { transform: rotate(360deg); } 
+        }
+
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h2>Daily Quiz</h2>
+        <div class="header-title">Tbay Exclusive</div>
+        <h2 class="main-title">World Cup Quiz</h2>
         
-        <p id="questionText">Loading today's question...</p>
+        <div id="loader" class="loader"></div>
+        <p id="questionText">Loading the pitch...</p>
         
-        <input type="text" id="answerInput" placeholder="Type your answer here...">
-        <br>
-        <button id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+        <div class="options-container" id="optionsContainer">
+            <button class="option-btn" id="opt1" onclick="selectOption(this)"></button>
+            <button class="option-btn" id="opt2" onclick="selectOption(this)"></button>
+            <button class="option-btn" id="opt3" onclick="selectOption(this)"></button>
+        </div>
+        
+        <button id="submitBtn" onclick="submitAnswer()">Kick Off</button>
         
         <p id="message"></p>
         <div id="couponBox" class="coupon-box"></div>
     </div>
 
     <script>
-        // Your live Google Apps Script URL
-        const API_URL = "https://script.google.com/macros/s/AKfycby10zZc4DrVexl1rPW6Gh-iSyVboTxM3T02H5p1tkpLV8XBHAZjOQGYFMviO9dHp0Xbbg/exec";
+        // 🚨 PASTE YOUR GOOGLE SCRIPT URL HERE
+        const API_URL = "YOUR_WEB_APP_URL_HERE";
 
-        // Fetch today's question from Google Sheets when the page loads
+        const localToday = new Date().toLocaleDateString('en-CA'); 
+        let selectedAnswer = "";
+
         window.onload = function() {
             const questionEl = document.getElementById('questionText');
+            const optionsContainer = document.getElementById('optionsContainer');
+            const submitBtn = document.getElementById('submitBtn');
+            const loader = document.getElementById('loader');
+            const couponBox = document.getElementById('couponBox');
+            const messageEl = document.getElementById('message');
             
+            // 1. Check local memory first
+            const lastPlayedDate = localStorage.getItem('daily_quiz_played_date');
+            const savedCoupon = localStorage.getItem('daily_quiz_saved_coupon');
+            
+            if (lastPlayedDate === localToday && savedCoupon) {
+                loader.style.display = "none";
+                questionEl.innerText = "Match already played today!";
+                messageEl.innerText = "Here is your winning reward:";
+                messageEl.style.color = "var(--text-gray)";
+                couponBox.innerText = savedCoupon;
+                couponBox.style.display = "block";
+                return; 
+            }
+
+            // 2. Fetch data from Google Sheets
             fetch(API_URL)
                 .then(response => response.json())
                 .then(data => {
+                    loader.style.display = "none";
+                    
+                    if (!data.couponsAvailable) {
+                        questionEl.innerText = "Whoops! All rewards have been claimed for today.";
+                        messageEl.innerText = "Check back tomorrow for a new match and more rewards!";
+                        messageEl.style.color = "var(--text-gray)";
+                        return;
+                    }
+
                     if(data.question) {
                         questionEl.innerText = data.question;
+                        document.getElementById('opt1').innerText = data.options[0];
+                        document.getElementById('opt2').innerText = data.options[1];
+                        document.getElementById('opt3').innerText = data.options[2];
+                        
+                        optionsContainer.style.display = "flex";
+                        submitBtn.style.display = "block";
+                    } else {
+                        questionEl.innerText = "No match scheduled for today. Come back tomorrow!";
                     }
                 })
                 .catch(error => {
-                    questionEl.innerText = "Error loading question. Please refresh.";
+                    loader.style.display = "none";
+                    questionEl.innerText = "Connection lost. Please refresh the page.";
                 });
         };
 
-        // Generate or retrieve the User ID from local storage
+        function selectOption(btnElement) {
+            const buttons = document.getElementsByClassName('option-btn');
+            for(let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove('selected');
+            }
+            btnElement.classList.add('selected');
+            selectedAnswer = btnElement.innerText;
+        }
+
         function getOrGenerateUserId() {
             let userId = localStorage.getItem('daily_quiz_user_id');
             if (!userId) {
@@ -100,50 +272,54 @@
             return userId;
         }
 
-        // Send the user's answer to Google Sheets to check if it's correct
         function submitAnswer() {
-            const answer = document.getElementById('answerInput').value;
             const messageEl = document.getElementById('message');
             const submitBtn = document.getElementById('submitBtn');
+            const optionsContainer = document.getElementById('optionsContainer');
             const couponBox = document.getElementById('couponBox');
             const userId = getOrGenerateUserId();
 
-            if (answer.trim() === "") {
-                messageEl.innerText = "Please enter an answer first!";
-                messageEl.style.color = "red";
+            if (selectedAnswer === "") {
+                messageEl.innerText = "Please select an option first!";
+                messageEl.style.color = "var(--error-red)";
                 return;
             }
 
-            // Lock the button so they don't click it twice
             submitBtn.disabled = true;
-            messageEl.style.color = "black";
-            messageEl.innerText = "Checking your answer...";
+            submitBtn.innerText = "Reviewing VAR..."; 
+            messageEl.innerText = "";
             couponBox.style.display = "none";
 
-            // Send the data via POST
             fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify({ userId: userId, answer: answer })
+                body: JSON.stringify({ userId: userId, answer: selectedAnswer })
             })
             .then(response => response.json())
             .then(data => {
-                submitBtn.disabled = false; // Unlock button
+                submitBtn.style.display = "none"; 
+                optionsContainer.style.display = "none";
                 
                 if (data.success) {
-                    messageEl.innerText = "🎉 " + data.message;
-                    messageEl.style.color = "green";
+                    document.getElementById('questionText').innerText = "Match Won!";
+                    messageEl.innerText = "🏆 " + data.message;
+                    messageEl.style.color = "var(--tbay-cyan-dark)";
                     couponBox.innerText = data.couponCode;
                     couponBox.style.display = "block";
+                    
+                    localStorage.setItem('daily_quiz_played_date', localToday);
+                    localStorage.setItem('daily_quiz_saved_coupon', data.couponCode);
                 } else {
+                    document.getElementById('questionText').innerText = "Match Over";
                     messageEl.innerText = "❌ " + data.message;
-                    messageEl.style.color = "red";
+                    messageEl.style.color = "var(--error-red)";
                 }
             })
             .catch(error => {
                 submitBtn.disabled = false;
-                messageEl.innerText = "Something went wrong. Please try again.";
-                messageEl.style.color = "red";
+                submitBtn.innerText = "Kick Off";
+                messageEl.innerText = "Network foul. Please try again.";
+                messageEl.style.color = "var(--error-red)";
             });
         }
     </script>
